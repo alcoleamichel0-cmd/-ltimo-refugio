@@ -1,0 +1,36 @@
+name: Compilar Ultimo Refugio
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ultimo_refugio_prototipo_android.zip'
+      - '.github/workflows/main.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Descomprimir proyecto
+        run: |
+          unzip -q ultimo_refugio_prototipo_android.zip -d source
+
+      - name: Importar proyecto Godot
+        run: |
+          godot --headless --editor --path source/zombie_isometrico --quit
+
+      - name: Compilar APK
+        run: |
+          godot --headless --path source/zombie_isometrico --export-debug "Android" UltimoRefugio.apk
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ultimo-Refugio-APK
+          path: UltimoRefugio.apk
